@@ -483,7 +483,8 @@ def menu_handler(call):
             bot.answer_callback_query(call.id)
             return
 
-        bot.send_message(call.message.chat.id, "Переходим к оформлению заказа...")
+        bot.send_message(call.message.chat.id, '💬 Переходим к оформлению заказа. \n'
+                                               'В случае если вы передумали, нажмите на кнопку "Отмена" или введите в поле.')
 
         msg = bot.send_message(
             call.message.chat.id,
@@ -513,7 +514,7 @@ def activation_feedback(msg):
 
     bot.send_message(
         msg.chat.id,
-        "📬 Введите ваше сообщение для обратной связи или нажмите «Отмена»:",
+        "📬 Введите ваше сообщение для обратной связи, либо нажмите или введите «Отмена»:",
         reply_markup=markup
     )
 
@@ -570,6 +571,15 @@ def address_command(message):
 def handle_buttons(message):
     text = message.text
     user_id = message.from_user.id
+
+    if text == "Отмена":
+        user_state.pop(user_id, None)
+        bot.send_message(
+            message.chat.id,
+            "Действие отменено.",
+            reply_markup=create_menu()
+        )
+        return
 
     if user_state.get(user_id) == "feedback":
         feedback(message)
